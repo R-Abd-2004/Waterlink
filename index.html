@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e6072">
+  <title>WaterLink | توزيع المياه</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<div id="waterlink-preview" lang="ar" dir="rtl">
+  <aside id="adminSidebar" class="admin-sidebar" hidden aria-label="القائمة الإدارية">
+    <div class="sidebar-top">
+      <div class="brand admin-brand"><span class="brand-mark" aria-hidden="true"><span></span></span><div><b dir="ltr">WaterLink</b><small>لوحة المشرف</small></div></div>
+      <span class="admin-role">مشرف</span>
+    </div>
+    <nav class="admin-nav" aria-label="تنقل المشرف">
+      <button id="overviewNav" class="nav-item" type="button" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span> نظرة عامة</button>
+      <button id="recordsNav" class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">☰</span> سجلات التوزيع</button>
+      <button id="settingsNav" class="nav-item" type="button"><span class="nav-icon" aria-hidden="true">⚙</span> الإعدادات</button>
+      <button id="sidebarAdd" type="button" class="nav-item nav-add"><span class="nav-icon" aria-hidden="true">＋</span> إضافة سجل</button>
+    </nav>
+    <button id="logoutBtn" type="button" class="logout">تسجيل الخروج</button>
+  </aside>
+  <div class="workspace">
+    <header id="publicHeader" class="public-header">
+      <div class="header-inner">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><span></span></span><div><b dir="ltr">WaterLink</b><small>نظام متابعة توزيع المياه</small></div></div>
+        <button id="loginBtn" class="outline login-button" type="button">دخول المشرف</button>
+      </div>
+    </header>
+    <div id="toast" role="status"></div>
+    <main id="dashboard">
+      <section id="publicHero" class="public-hero">
+        <div class="hero-copy">
+          <h1>اعثر على مواعيد توزيع المياه</h1>
+          <p>تحقّق من أوقات التوزيع والمناطق المتاحة وآخر حالة مسجلة.</p>
+        </div>
+        <div class="hero-date"><span>مواعيد اليوم · بيانات افتراضية</span><strong id="todayLabel"></strong></div>
+      </section>
+      <section id="adminHero" class="admin-hero" hidden>
+        <div><h1 id="adminPageTitle">نظرة عامة</h1><p id="adminPageDescription">إحصائيات توزيع المياه لجميع السجلات.</p></div>
+        <div class="admin-date" id="adminDate"></div>
+      </section>
+      <div id="utilityRow" class="utility-row"><div class="connection" id="connection" role="status"></div><button id="refresh" class="outline refresh-button" type="button"><span aria-hidden="true">↻</span> تحديث البيانات</button></div>
+      <section class="stats" id="stats" aria-label="ملخص نقاط التوزيع">
+        <article class="stat-card total-stat"><div class="stat-label"><span class="stat-symbol" aria-hidden="true">▦</span> إجمالي النقاط</div><strong id="statTotal">—</strong></article>
+        <article class="stat-card available-stat"><div class="stat-label"><span class="stat-dot" aria-hidden="true"></span> متاح</div><strong id="statAvailable">—</strong></article>
+        <article class="stat-card scheduled-stat"><div class="stat-label"><span class="stat-dot" aria-hidden="true"></span> مجدول</div><strong id="statScheduled">—</strong></article>
+        <article class="stat-card completed-stat"><div class="stat-label"><span class="stat-dot" aria-hidden="true"></span> مكتمل</div><strong id="statCompleted">—</strong></article>
+      </section>
+      <section id="overviewPanel" class="overview-grid" hidden>
+        <article class="overview-card"><div class="overview-title"><h2>ملخص اليوم</h2><span id="overviewDate" class="overview-date"></span></div><div class="today-numbers"><div><span>نقاط اليوم</span><strong id="todayTotal">0</strong></div><div><span>الكميات المخططة اليوم</span><strong id="todayLitres">0 لتر</strong></div></div><div id="todayStatus" class="overview-bars"></div></article>
+        <article class="overview-card"><div class="overview-title"><h2>السجلات حسب المنطقة</h2><span class="overview-date">جميع التواريخ</span></div><div id="regionStats" class="overview-bars"></div></article>
+      </section>
+      <section class="points" id="pointsPanel">
+        <div class="section-heading"><div><h2 id="pointsTitle">نقاط توزيع المياه اليوم</h2><p id="count" class="record-count"></p></div><div id="viewSwitcher" class="view-switcher" role="group" aria-label="طريقة عرض نقاط توزيع المياه">
+          <button id="cardsView" type="button" aria-pressed="true"><span class="view-symbol cards-symbol" aria-hidden="true"></span> بطاقات</button>
+          <button id="listView" type="button" aria-pressed="false"><span class="view-symbol list-symbol" aria-hidden="true"></span> قائمة</button>
+        </div><button id="addBtn" class="primary" type="button" hidden>＋ إضافة سجل</button></div>
+        <div class="filters">
+          <label class="search-field"><span>البحث عن النقاط</span><input id="query" type="search" placeholder="ابحث بالاسم أو المنطقة" autocomplete="off"></label>
+          <label><span>المنطقة</span><select id="area"><option value="">جميع المناطق</option></select></label>
+          <label><span>الحالة</span><select id="status"><option value="">جميع الحالات</option></select></label>
+        </div>
+        <div id="dateFilters" class="date-filters" hidden>
+          <div class="date-filter-heading"><h3>الفترة التاريخية</h3><button id="clearDates" type="button" class="outline">جميع التواريخ</button></div>
+          <div class="date-filter-grid">
+            <label><span>من تاريخ</span><span class="arabic-date-field"><span class="date-display" id="fromDateDisplay" aria-hidden="true">يوم / شهر / سنة</span><span class="calendar-icon" aria-hidden="true"></span><input type="date" id="fromDate" lang="ar" aria-label="من تاريخ"></span></label>
+            <label><span>إلى تاريخ</span><span class="arabic-date-field"><span class="date-display" id="toDateDisplay" aria-hidden="true">يوم / شهر / سنة</span><span class="calendar-icon" aria-hidden="true"></span><input type="date" id="toDate" lang="ar" aria-label="إلى تاريخ"></span></label>
+            <label><span>الشهر</span><select id="month"><option value="">جميع الأشهر</option></select></label>
+            <label><span>السنة</span><select id="year"><option value="">جميع السنوات</option></select></label>
+            <button id="todayFilter" type="button" class="outline">اليوم فقط</button>
+          </div><p id="dateError" class="error" role="alert" hidden></p>
+        </div>
+        <div id="rows" class="rows" aria-live="polite"></div>
+        <div class="pager"><button id="prev" class="outline" type="button">السابق</button><span id="pageLabel"></span><button id="next" class="outline" type="button">التالي</button></div>
+      </section>
+      <section id="settingsPanel" class="settings-panel" hidden>
+        <article class="settings-card">
+          <div class="settings-heading"><h2>تغيير كلمة المرور</h2><p>تُطبَّق كلمة المرور الجديدة على هذا المتصفح فقط.</p></div>
+          <form id="passwordForm" class="password-form">
+            <label><span>كلمة المرور الحالية</span><input type="password" name="current" required autocomplete="current-password" maxlength="128"></label>
+            <label><span>كلمة المرور الجديدة</span><input type="password" name="newPassword" required autocomplete="new-password" minlength="4" maxlength="128" placeholder="4 أحرف أو أرقام على الأقل"></label>
+            <label><span>تأكيد كلمة المرور الجديدة</span><input type="password" name="confirmation" required autocomplete="new-password" minlength="4" maxlength="128"></label>
+            <p id="passwordError" class="error" role="alert"></p><p id="passwordSuccess" class="success" role="status"></p>
+            <button class="primary" type="submit">حفظ كلمة المرور</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+  <dialog id="loginDialog" aria-labelledby="loginTitle">
+    <form id="loginForm">
+      <div class="dialog-head"><h2 id="loginTitle">تسجيل دخول المشرف</h2><button type="button" class="close" data-close="loginDialog" aria-label="إغلاق">×</button></div>
+      <p id="initialPasswordHint" class="preview-pass">كلمة المرور المبدئية: <strong dir="ltr">2026</strong></p>
+      <label><span>كلمة المرور</span><input name="password" type="password" required autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"></label>
+      <p id="loginError" class="error" role="alert"></p><button class="primary modal-submit" type="submit">دخول</button>
+    </form>
+  </dialog>
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm">
+      <div class="dialog-head"><h2 id="editTitle">إضافة سجل توزيع</h2><button type="button" class="close" data-close="editDialog" aria-label="إغلاق">×</button></div>
+      <div class="form-grid">
+        <label class="wide"><span>اسم النقطة</span><input name="name" required maxlength="80"></label>
+        <label><span>المنطقة</span><select name="area" required></select></label>
+        <label><span>الحالة</span><select name="status" required></select></label>
+        <label class="wide"><span>وصف الموقع</span><input name="location" required maxlength="80"></label>
+        <label><span>التاريخ</span><input type="date" name="date" lang="ar" required></label>
+        <label><span>الوقت (بتوقيت غزة)</span><input type="time" name="time" lang="ar" required></label>
+        <label><span>نوع التوزيع</span><select name="kind" required></select></label>
+        <label><span>الكمية المخططة (لتر)</span><input type="number" min="1" max="100000" name="litres" inputmode="numeric" required></label>
+        <label class="wide"><span>ملاحظات (دون بيانات شخصية)</span><textarea name="notes" maxlength="180" rows="3"></textarea></label>
+      </div>
+      <p id="editError" class="error" role="alert"></p><button class="primary modal-submit" type="submit">حفظ السجل</button>
+    </form>
+  </dialog>
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle">
+    <div class="dialog-head"><h2 id="deleteTitle">حذف السجل</h2><button type="button" class="close" data-close="deleteDialog" aria-label="إغلاق">×</button></div>
+    <p id="deletePrompt"></p>
+    <div class="dialog-actions"><button type="button" class="outline" data-close="deleteDialog">إلغاء</button><button id="deleteConfirm" type="button" class="danger solid-danger">حذف</button></div>
+  </dialog>
+</div>
+</body>
+</html>
